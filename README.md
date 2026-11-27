@@ -3,8 +3,8 @@
 `NeoBulkExportTool.exe` is a Windows tool that downloads a batch of call recordings from ASC Neo in
 one pass. You pick a date and time range (and, optionally, an extension, a number, a direction or
 a call length), the tool finds every matching call, and it exports the ones you tick one at a time
-as WAV files, each with a small CSV describing the call. If one recording is broken or missing, it
-is logged and the rest of the batch still finishes.
+as WAV files, each with a small file describing the call (CSV, XML or TXT, as you choose). If one
+recording is broken or missing, it is logged and the rest of the batch still finishes.
 
 This repository holds the published releases only. Download the latest from
 [Releases](../../releases/latest). Once it is on your PC, the tool keeps itself up to date (see
@@ -79,9 +79,10 @@ There is no installer and nothing to uninstall: to remove the tool, delete the e
 3. Press **Search**. Matching calls fill the list, each one ticked. A row shown in amber has no
    recording and will be skipped. Untick anything you do not want, or use **Select All** /
    **Deselect All**.
-4. Choose an **Output folder**. Leave **Year\Month\Day\Extension subfolders** ticked to sort the
-   recordings into a folder per day and extension, or untick it to put every file directly in
-   the output folder.
+4. Choose an **Output folder**, and under **Metadata file** the format of the file saved beside
+   each recording (see [What you get](#what-you-get)); the tool remembers your choice. Leave
+   **Year\Month\Day\Extension subfolders** ticked to sort the recordings into a folder per day
+   and extension, or untick it to put every file directly in the output folder.
 5. Press **Export** and confirm. The log and the progress bar show the run; each row's **Status**
    says whether that call was exported, failed or skipped, and failed rows turn red.
 6. When the run finishes, a summary gives the counts and offers to open the output folder.
@@ -103,14 +104,22 @@ For every exported call, two files named from the call's date, time and extensio
 2026\01\15\4711\20260115_093000_4711.csv
 ```
 
-The `.wav` is the recording. The `.csv` next to it is a one-row sheet about that call: who was on
-it, when it started and ended, how long it lasted, its direction, and any custom call parameters.
+The `.wav` is the recording. The file next to it describes that call: who was on it, when it
+started and ended, how long it lasted, its direction, and any custom call parameters. Its format
+is the one picked under **Metadata file**:
+
+| Metadata file | What is written |
+|---------------|-----------------|
+| **CSV** | A `.csv` with one header row and one row of values. Opens in Excel. This is the format used until you choose another. |
+| **XML (ASC format)** | An `.xml` in the layout ASC's own Download Client writes, for systems that read ASC's metadata files. It holds the most detail: every participant with their extension and PBX, every conversation parameter and each recording. Times are in UTC. |
+| **TXT** | A `.txt` with the same fields as the CSV, one `Name: value` line each. |
 
 Each run also writes one `export_manifest_<date>_<time>.csv` at the top of the output folder. It
 lists every call you selected, whether it was exported, failed or skipped, why, and where the file
 went. It is the record of the run, and the place to look for calls that need another try.
 
-Files are never overwritten. If a name is already taken, the tool adds `_2`, `_3` and so on.
+Files are never overwritten. If a name is already taken, by a recording or by a metadata file in
+any format, the tool adds `_2`, `_3` and so on.
 
 ## Updates
 
@@ -127,7 +136,7 @@ Updates are automatic:
 Your settings are kept. If anything goes wrong (no connection, a failed checksum), the current
 version simply carries on. An update is never installed in the middle of an export.
 
-- **Check by hand:** click the version link at the bottom right (**v0.3.0 · Check for updates**).
+- **Check by hand:** click the version link at the bottom right (**v0.3.1 · Check for updates**).
 - **If the exe's folder is not writable** (for example `C:\Program Files` or a read-only network
   location), the tool cannot replace itself. It then offers to open the release page so you can
   download the new version yourself. Moving the exe to a folder you can write to fixes this.
@@ -141,7 +150,8 @@ version simply carries on. An update is never installed in the middle of an expo
 ## Where things are stored
 
 ```
-C:\ProgramData\ASC Neo Bulk Export Tool\settings.cfg    server address, last output folder, theme
+C:\ProgramData\ASC Neo Bulk Export Tool\settings.cfg    server address, last output folder,
+                                                        metadata file format, theme
 ```
 
 That file is shared by everyone who uses the tool on the PC. User names and passwords are never
